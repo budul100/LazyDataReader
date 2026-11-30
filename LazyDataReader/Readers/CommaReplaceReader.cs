@@ -1,58 +1,158 @@
-﻿using System.IO;
+using System;
+using System.IO;
 
-namespace LazyDataReader.Readers
+namespace LazyDataReader.Readers;
+
+/// <summary>
+/// Replaces each comma that has a digit directly before and after it with a dot.
+/// </summary>
+internal sealed class CommaReplaceReader(TextReader textReader)
+    : TextReader
 {
-    internal class CommaReplaceReader
-        : TextReader
+    #region Private Fields
+
+    private const int BufferSize = 4096;
+    private const int EndOfFile = -1;
+
+    private readonly char[] result = new char[BufferSize + 1];
+    private readonly char[] source = new char[BufferSize];
+
+    private bool isEnd;
+    private bool isHeldComma;
+    private bool isPreviousDigit;
+    private int position;
+    private int resultLength;
+
+    #endregion Private Fields
+
+    #region Public Methods
+
+    public override int Peek()
     {
-        #region Private Fields
+        return EnsureResult()
+            ? result[position]
+            : EndOfFile;
+    }
 
-        private readonly TextReader textReader;
-
-        private int? character1;
-        private int? character2;
-        private int? character3;
-        private bool replaceComma;
-
-        #endregion Private Fields
-
-        #region Public Constructors
-
-        public CommaReplaceReader(TextReader textReader)
+    public override int Read()
+    {
+        if (!EnsureResult())
         {
-            this.textReader = textReader;
+            return EndOfFile;
         }
 
-        #endregion Public Constructors
+        var character = result[position];
 
-        #region Public Methods
+        position++;
 
-        public override int Read()
+        return character;
+    }
+
+    public override int Read(char[] buffer, int index, int count)
+    {
+        ArgumentNullException.ThrowIfNull(buffer);
+
+        return Read(buffer.AsSpan(index, count));
+    }
+
+    public override int Read(Span<char> buffer)
+    {
+        var count = 0;
+
+        while (count < buffer.Length && EnsureResult())
         {
-            character1 = character2
-                ?? textReader.Read();
+            var length = Math.Min(
+                val1: buffer.Length - count,
+                val2: resultLength - position);
 
-            character2 = character3
-                ?? textReader.Read();
+            result.AsSpan(position, length).CopyTo(buffer[count..]);
 
-            character3 = textReader.Read();
+            position += length;
+            count += length;
+        }
 
-            if (replaceComma
-                && character1 == 44)
+        return count;
+    }
+
+    #endregion Public Methods
+
+    #region Private Methods
+
+    private static bool IsDigit(char character)
+    {
+        return character >= '0' && character <= '9';
+    }
+
+    private bool EnsureResult()
+    {
+        if (position < resultLength)
+        {
+            return true;
+        }
+
+        if (isEnd)
+        {
+            return false;
+        }
+
+        FillResult();
+
+        return position < resultLength;
+    }
+
+    private void FillResult()
+    {
+        position = 0;
+        resultLength = 0;
+
+        while (resultLength == 0 && !isEnd)
+        {
+            var count = textReader.Read(source, 0, source.Length);
+
+            if (count == 0)
             {
-                character1 = 46;
-                replaceComma = false;
+                isEnd = true;
+
+                // A comma at the very end has no digit behind it
+                if (isHeldComma)
+                {
+                    result[resultLength++] = ',';
+                    isHeldComma = false;
+                }
             }
             else
             {
-                replaceComma = (character2 == 44)
-                    && (character1 >= 48 && character1 <= 57)
-                    && (character3 >= 48 && character3 <= 57);
+                for (var index = 0; index < count; index++)
+                {
+                    Process(source[index]);
+                }
             }
+        }
+    }
 
-            return character1.Value;
+    private void Process(char character)
+    {
+        // The decision for a comma needs the following character, so it is held back until then
+        if (isHeldComma)
+        {
+            result[resultLength++] = IsDigit(character)
+                ? '.'
+                : ',';
+
+            isHeldComma = false;
         }
 
-        #endregion Public Methods
+        if (character == ',' && isPreviousDigit)
+        {
+            isHeldComma = true;
+        }
+        else
+        {
+            result[resultLength++] = character;
+        }
+
+        isPreviousDigit = IsDigit(character);
     }
+
+    #endregion Private Methods
 }

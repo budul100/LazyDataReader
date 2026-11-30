@@ -1,130 +1,175 @@
-﻿using System.Collections.Generic;
+using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
-using LazyDataReader.Extensions;
 
-namespace LazyDataReader.Readers
+namespace LazyDataReader.Readers;
+
+/// <summary>
+/// Removes matches of the given patterns from each tag (markup from "&lt;" to the first "&gt;").
+/// Text between the tags is passed through unchanged.
+/// </summary>
+internal sealed class AttributeRemoveReader(TextReader textReader, IEnumerable<string> removalPatterns)
+    : TextReader
 {
-    internal class AttributeRemoveReader
-        : TextReader
+    #region Private Fields
+
+    private const char CharTagClose = '>';
+    private const char CharTagOpen = '<';
+    private const int EndOfFile = -1;
+
+    private readonly StringBuilder chunk = new();
+    private readonly Regex[] regexes = removalPatterns
+            .Where(n => !string.IsNullOrWhiteSpace(n))
+            .Select(n => new Regex(n, RegexOptions.CultureInvariant))
+            .ToArray();
+
+    private string current = string.Empty;
+    private int? pending;
+    private int position;
+
+    #endregion Private Fields
+
+    #region Public Methods
+
+    public override int Peek()
     {
-        #region Private Fields
-
-        private const int CharTagClose = 62;
-        private const int CharTagOpen = 60;
-        private const int EndOfFile = -1;
-
-        private readonly IEnumerable<Regex> regexs;
-        private readonly TextReader textReader;
-
-        private Queue<int> characters;
-        private int? last;
-
-        #endregion Private Fields
-
-        #region Public Constructors
-
-        public AttributeRemoveReader(TextReader textReader, IEnumerable<string> removalPatterns)
-        {
-            this.textReader = textReader;
-
-            this.regexs = GetRegexs(removalPatterns);
-        }
-
-        #endregion Public Constructors
-
-        #region Public Methods
-
-        public override int Read()
-        {
-            if (!(characters?.Count > 0))
-            {
-                characters = new Queue<int>(GetCharacters());
-            }
-
-            var result = characters.Dequeue();
-
-            return result;
-        }
-
-        #endregion Public Methods
-
-        #region Private Methods
-
-        private IEnumerable<int> GetCharacters()
-        {
-            var stream = GetStream().ToArray();
-
-            if (stream?.Length > 0
-                && stream[0] == CharTagOpen
-                && regexs?.Count() > 0)
-            {
-                var text = stream.GetString();
-
-                foreach (var regex in regexs)
-                {
-                    text = regex.Replace(
-                        input: text,
-                        replacement: string.Empty);
-                }
-
-                stream = text
-                    .Select(c => (int)c).ToArray();
-            }
-
-            return stream;
-        }
-
-        private IEnumerable<Regex> GetRegexs(IEnumerable<string> removalPatterns)
-        {
-            var relevants = removalPatterns?
-                .Where(n => n.Trim().Length > 0).ToArray();
-
-            if (relevants?.Count() > 0)
-            {
-                foreach (var relevant in relevants)
-                {
-                    var result = new Regex(relevant);
-
-                    yield return result;
-                }
-            }
-        }
-
-        private IEnumerable<int> GetStream()
-        {
-            while (true)
-            {
-                var isWithoutLast = !last.HasValue;
-
-                if (last.HasValue)
-                {
-                    yield return last.Value;
-                }
-
-                var result = textReader.Read();
-
-                if (result == CharTagClose
-                    || result == EndOfFile)
-                {
-                    last = default;
-                    yield return result;
-                }
-                else
-                {
-                    last = result;
-                }
-
-                if (result == CharTagClose
-                    || result == EndOfFile
-                    || (!isWithoutLast && result == CharTagOpen))
-                {
-                    yield break;
-                }
-            }
-        }
-
-        #endregion Private Methods
+        return EnsureCurrent()
+            ? current[position]
+            : EndOfFile;
     }
+
+    public override int Read()
+    {
+        if (!EnsureCurrent())
+        {
+            return EndOfFile;
+        }
+
+        var result = current[position];
+
+        position++;
+
+        return result;
+    }
+
+    public override int Read(char[] buffer, int index, int count)
+    {
+        ArgumentNullException.ThrowIfNull(buffer);
+
+        return Read(buffer.AsSpan(index, count));
+    }
+
+    public override int Read(Span<char> buffer)
+    {
+        var result = 0;
+
+        while (result < buffer.Length && EnsureCurrent())
+        {
+            var length = Math.Min(
+                val1: buffer.Length - result,
+                val2: current.Length - position);
+
+            current.AsSpan(position, length).CopyTo(buffer[result..]);
+
+            position += length;
+            result += length;
+        }
+
+        return result;
+    }
+
+    #endregion Public Methods
+
+    #region Private Methods
+
+    private bool EnsureCurrent()
+    {
+        // A removed tag leads to an empty chunk, so continue until there is content or the end
+        while (position >= current.Length)
+        {
+            if (!ReadChunk())
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private bool ReadChunk()
+    {
+        int first;
+
+        if (pending.HasValue)
+        {
+            first = pending.Value;
+            pending = null;
+        }
+        else
+        {
+            first = textReader.Read();
+        }
+
+        if (first == EndOfFile)
+        {
+            return false;
+        }
+
+        var isTag = first == CharTagOpen;
+
+        chunk.Clear();
+        chunk.Append((char)first);
+
+        while (true)
+        {
+            var next = textReader.Read();
+
+            if (next == EndOfFile)
+            {
+                break;
+            }
+
+            if (isTag)
+            {
+                chunk.Append((char)next);
+
+                if (next == CharTagClose)
+                {
+                    break;
+                }
+            }
+            else if (next == CharTagOpen)
+            {
+                pending = next;
+
+                break;
+            }
+            else
+            {
+                chunk.Append((char)next);
+            }
+        }
+
+        var text = chunk.ToString();
+
+        if (isTag)
+        {
+            foreach (var regex in regexes)
+            {
+                text = regex.Replace(
+                    input: text,
+                    replacement: string.Empty);
+            }
+        }
+
+        current = text;
+        position = 0;
+
+        return true;
+    }
+
+    #endregion Private Methods
 }

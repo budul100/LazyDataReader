@@ -1,56 +1,65 @@
-﻿using System.Collections.Generic;
+using System;
+using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Xml;
 
-namespace LazyDataReader.Readers
+namespace LazyDataReader.Readers;
+
+internal sealed class NamespaceReplaceReader
+    : XmlTextReader
 {
-    internal class NamespaceReplaceReader
-        : XmlTextReader
+    #region Private Fields
+
+    private readonly HashSet<string> additionalNamespaces;
+    private readonly string? classNamespace;
+
+    #endregion Private Fields
+
+    #region Public Constructors
+
+    public NamespaceReplaceReader(TextReader reader, string? classNamespace, IEnumerable<string>? additionalNamespaces)
+        : base(reader)
     {
-        #region Private Fields
+        this.classNamespace = classNamespace;
 
-        private readonly IEnumerable<string> additionalNamespaces;
-        private readonly string classNamespace;
+        // Copied once, the namespace is requested several times per node
+        this.additionalNamespaces = new HashSet<string>(
+            collection: additionalNamespaces ?? [],
+            comparer: StringComparer.Ordinal);
 
-        #endregion Private Fields
-
-        #region Public Constructors
-
-        public NamespaceReplaceReader(TextReader reader, string classNamespace, IEnumerable<string> additionalNamespaces)
-            : base(reader)
-        {
-            this.classNamespace = classNamespace;
-            this.additionalNamespaces = additionalNamespaces;
-        }
-
-        #endregion Public Constructors
-
-        #region Public Properties
-
-        public override string BaseURI => classNamespace;
-
-        public override string NamespaceURI => GetNamespaceUri();
-
-        #endregion Public Properties
-
-        #region Private Methods
-
-        private string GetNamespaceUri()
-        {
-            if (additionalNamespaces?.Contains(base.NamespaceURI) ?? false)
-            {
-                return base.NamespaceURI;
-            }
-            else if (NodeType != XmlNodeType.Attribute
-                && !string.IsNullOrWhiteSpace(classNamespace))
-            {
-                return classNamespace;
-            }
-
-            return string.Empty;
-        }
-
-        #endregion Private Methods
+        // Files are not trusted: no entity expansion, no external resources
+        DtdProcessing = DtdProcessing.Ignore;
+        XmlResolver = null;
     }
+
+    #endregion Public Constructors
+
+    #region Public Properties
+
+    public override string BaseURI => classNamespace ?? string.Empty;
+
+    public override string NamespaceURI => GetNamespaceUri();
+
+    #endregion Public Properties
+
+    #region Private Methods
+
+    private string GetNamespaceUri()
+    {
+        var original = base.NamespaceURI;
+
+        if (additionalNamespaces.Contains(original))
+        {
+            return original;
+        }
+        else if (NodeType != XmlNodeType.Attribute
+            && !string.IsNullOrWhiteSpace(classNamespace))
+        {
+            return classNamespace;
+        }
+
+        return string.Empty;
+    }
+
+    #endregion Private Methods
 }

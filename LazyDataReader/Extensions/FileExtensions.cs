@@ -1,28 +1,33 @@
-﻿using System.Linq;
+using System;
+using System.Linq;
 using System.Text;
 using UtfUnknown;
 
-namespace LazyDataReader.Extensions
+namespace LazyDataReader.Extensions;
+
+internal static class FileExtensions
 {
-    internal static class FileExtensions
+    #region Public Methods
+
+    public static Encoding GetEncoding(this string path)
     {
-        #region Public Methods
+        ArgumentNullException.ThrowIfNull(path);
 
-        public static Encoding GetEncoding(this string path)
-        {
-            var detection = CharsetDetector.DetectFromFile(path);
+        // Legacy code pages (e.g. Windows-1252) are only available on .NET with this provider
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
-            var detected = detection.Detected
-                ?? detection.Details
-                    .OrderByDescending(d => d.Encoding != default)
-                    .ThenByDescending(d => d.Confidence).FirstOrDefault();
+        var detection = CharsetDetector.DetectFromFile(path);
 
-            var result = detected?.Encoding
-                ?? Encoding.Default;
+        var result = detection.Detected?.Encoding
+            ?? detection.Details
+                .Where(d => d.Encoding is not null)
+                .OrderByDescending(d => d.Confidence)
+                .Select(d => d.Encoding)
+                .FirstOrDefault()
+            ?? Encoding.UTF8;
 
-            return result;
-        }
-
-        #endregion Public Methods
+        return result;
     }
+
+    #endregion Public Methods
 }
