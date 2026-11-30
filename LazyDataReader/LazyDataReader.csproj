@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Version>3.0.0</Version>
+    <Version>3.2.0</Version>
     <PackageId>budul.LazyDataReader</PackageId>
     <Description>XML reader with namespace ignoration</Description>
     <PackageTags>XML;Reader;Deserializer;XmlSerializer;Namespace</PackageTags>
