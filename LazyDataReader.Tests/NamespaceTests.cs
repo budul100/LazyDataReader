@@ -1,8 +1,7 @@
-using LazyDataReader;
-using LazyDataReaderTests.Commons;
+using LazyDataReader.Tests.Commons;
 using Xunit;
 
-namespace LazyDataReaderTests;
+namespace LazyDataReader.Tests;
 
 public class NamespaceTests
     : Base
@@ -17,7 +16,7 @@ public class NamespaceTests
             classNamespace: "http://intf.mb.ivu.de/",
             additionalNamespaces: ["http://test.de/"]);
 
-        Assert.Equal("69009", data.networkPointAreas[0].networkPointAreaKey.externalNumber1);
+        Assert.Equal("69009", data.NetworkPointAreas[0].NetworkPointAreaKey.ExternalNumber1);
     }
 
     [Fact]
@@ -28,7 +27,7 @@ public class NamespaceTests
             classNamespace: "http://intf.mb.ivu.de/",
             additionalNamespaces: ["http://test.de/"]);
 
-        Assert.Equal(2019, data.networkPointAreas[0].validity.fromDate.Year);
+        Assert.Equal(2019, data.NetworkPointAreas[0].Validity.FromDate.Year);
     }
 
     [Fact]
@@ -39,7 +38,7 @@ public class NamespaceTests
             classNamespace: "http://intf.mb.ivu.de/",
             additionalNamespaces: ["http://test.de/"]);
 
-        Assert.Equal(2019, data.networkPointAreas[0].validity.fromDate.Year);
+        Assert.Equal(2019, data.NetworkPointAreas[0].Validity.FromDate.Year);
     }
 
     [Fact]
@@ -50,7 +49,7 @@ public class NamespaceTests
             classNamespace: "http://intf.mb.ivu.de/",
             additionalNamespaces: ["http://test.de/"]);
 
-        Assert.Equal("69009", data.networkPointAreas[0].networkPointAreaKey.externalNumber);
+        Assert.Equal("69009", data.NetworkPointAreas[0].NetworkPointAreaKey.ExternalNumber);
     }
 
     [Fact]
@@ -60,7 +59,7 @@ public class NamespaceTests
             path: GetPath("TrafficNetwork", "StandardTrafficNetworkExport_ONS-Attr.xml"),
             classNamespace: "http://intf.mb.ivu.de/");
 
-        Assert.Equal("69009", data.networkPointAreas[0].networkPointAreaKey.externalNumber1);
+        Assert.Equal("69009", data.NetworkPointAreas[0].NetworkPointAreaKey.ExternalNumber1);
     }
 
     [Fact]
@@ -70,7 +69,7 @@ public class NamespaceTests
             path: GetPath("TrafficNetwork", "StandardTrafficNetworkExport_WNS.xml"),
             classNamespace: "http://intf.mb.ivu.de/");
 
-        Assert.Equal("69009", data.networkPointAreas[0].networkPointAreaKey.externalNumber);
+        Assert.Equal("69009", data.NetworkPointAreas[0].NetworkPointAreaKey.ExternalNumber);
     }
 
     [Fact]
@@ -79,7 +78,7 @@ public class NamespaceTests
         var data = Reader.GetFromFile<TrafficNetworkONS.TrafficNetwork>(
             path: GetPath("TrafficNetwork", "StandardTrafficNetworkExport_WNS.xml"));
 
-        Assert.Equal("69009", data.networkPointAreas[0].networkPointAreaKey.externalNumber);
+        Assert.Equal("69009", data.NetworkPointAreas[0].NetworkPointAreaKey.ExternalNumber);
     }
 
     [Fact]
@@ -89,7 +88,7 @@ public class NamespaceTests
             path: GetPath("TrafficNetwork", "StandardTrafficNetworkExport_ONS.xml"),
             classNamespace: "http://intf.mb.ivu.de/");
 
-        Assert.Equal("69009", data.networkPointAreas[0].networkPointAreaKey.externalNumber);
+        Assert.Equal("69009", data.NetworkPointAreas[0].NetworkPointAreaKey.ExternalNumber);
     }
 
     [Fact]
@@ -98,7 +97,7 @@ public class NamespaceTests
         var data = Reader.GetFromFile<TrafficNetworkONS.TrafficNetwork>(
             path: GetPath("TrafficNetwork", "StandardTrafficNetworkExport_ONS.xml"));
 
-        Assert.Equal("69009", data.networkPointAreas[0].networkPointAreaKey.externalNumber);
+        Assert.Equal("69009", data.NetworkPointAreas[0].NetworkPointAreaKey.ExternalNumber);
     }
 
     [Fact]

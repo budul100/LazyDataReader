@@ -1,9 +1,9 @@
 using System.Linq;
 using LazyDataReader;
-using LazyDataReaderTests.Commons;
+using LazyDataReader.Tests.Commons;
 using Xunit;
 
-namespace LazyDataReaderTests;
+namespace LazyDataReader.Tests;
 
 public class AttributeRemovalTests
     : Base
@@ -17,7 +17,7 @@ public class AttributeRemovalTests
             path: GetPath("TrafficNetwork", "StandardTrafficNetworkExport_ONS-Prefix.xml"),
             removalPatterns: "ns1\\:");
 
-        Assert.Equal("69009", data.networkPointAreas[0].networkPointAreaKey.externalNumber);
+        Assert.Equal("69009", data.NetworkPointAreas[0].NetworkPointAreaKey.ExternalNumber);
     }
 
     [Fact]

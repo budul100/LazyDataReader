@@ -1,10 +1,9 @@
 using System;
 using System.IO;
-using LazyDataReader;
-using LazyDataReaderTests.Commons;
+using LazyDataReader.Tests.Commons;
 using Xunit;
 
-namespace LazyDataReaderTests;
+namespace LazyDataReader.Tests;
 
 public class ReaderTests
     : Base

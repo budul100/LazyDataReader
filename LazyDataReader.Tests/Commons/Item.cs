@@ -1,6 +1,6 @@
 using System.Xml.Serialization;
 
-namespace LazyDataReaderTests.Commons;
+namespace LazyDataReader.Tests.Commons;
 
 [XmlRoot("item")]
 public class Item

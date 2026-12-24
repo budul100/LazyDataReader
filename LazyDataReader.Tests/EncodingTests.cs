@@ -1,10 +1,9 @@
 using System.IO;
 using System.Text;
-using LazyDataReader;
-using LazyDataReaderTests.Commons;
+using LazyDataReader.Tests.Commons;
 using Xunit;
 
-namespace LazyDataReaderTests;
+namespace LazyDataReader.Tests;
 
 public class EncodingTests
     : Base

@@ -1,10 +1,12 @@
 // Generated schema classes, nullable annotations are not applicable
 #nullable disable
 
-namespace TrafficNetworkWNS;
+namespace TrafficNetworkONS;
 
+[System.CodeDom.Compiler.GeneratedCodeAttribute("xsd", "4.7.3081.0")]
 [System.SerializableAttribute()]
-[System.Xml.Serialization.XmlTypeAttribute(Namespace = "http://intf.mb.ivu.de/")]
+[System.Diagnostics.DebuggerStepThroughAttribute()]
+[System.ComponentModel.DesignerCategoryAttribute("code")]
 public partial class NetworkPointArea
 {
     #region Private Fields
@@ -17,7 +19,9 @@ public partial class NetworkPointArea
 
     #region Public Properties
 
-    public string description
+    /// <remarks/>
+    [System.Xml.Serialization.XmlElementAttribute("description")]
+    public string Description
     {
         get
         {
@@ -29,7 +33,9 @@ public partial class NetworkPointArea
         }
     }
 
-    public NetworkPointAreaKey networkPointAreaKey
+    /// <remarks/>
+    [System.Xml.Serialization.XmlElementAttribute("networkPointAreaKey")]
+    public NetworkPointAreaKey NetworkPointAreaKey
     {
         get
         {
@@ -41,8 +47,9 @@ public partial class NetworkPointArea
         }
     }
 
-    [System.Xml.Serialization.XmlElement("validity", Namespace = "http://test.de/")]
-    public Validity validity
+    /// <remarks/>
+    [System.Xml.Serialization.XmlElementAttribute("validity")]
+    public Validity Validity
     {
         get
         {
@@ -57,24 +64,28 @@ public partial class NetworkPointArea
     #endregion Public Properties
 }
 
+[System.CodeDom.Compiler.GeneratedCodeAttribute("xsd", "4.7.3081.0")]
 [System.SerializableAttribute()]
-[System.Xml.Serialization.XmlTypeAttribute(Namespace = "http://intf.mb.ivu.de/")]
+[System.Diagnostics.DebuggerStepThroughAttribute()]
+[System.ComponentModel.DesignerCategoryAttribute("code")]
 public partial class NetworkPointAreaKey
 {
     #region Private Fields
 
     private string abbreviationField;
-    private string abbreviationField1;
+
+    private string divisionAbbreviationField;
     private string externalNumberField;
-    private string externalNumberField1;
+
     private string typeField;
-    private string typeField1;
 
     #endregion Private Fields
 
     #region Public Properties
 
-    public string abbreviation
+    /// <remarks/>
+    [System.Xml.Serialization.XmlElementAttribute("abbreviation")]
+    public string Abbreviation
     {
         get
         {
@@ -86,20 +97,23 @@ public partial class NetworkPointAreaKey
         }
     }
 
-    [System.Xml.Serialization.XmlAttribute(Namespace = "http://intf.mb.ivu.de/")]
-    public string abbreviation1
+    /// <remarks/>
+    [System.Xml.Serialization.XmlElementAttribute("divisionAbbreviation")]
+    public string DivisionAbbreviation
     {
         get
         {
-            return this.abbreviationField1;
+            return this.divisionAbbreviationField;
         }
         set
         {
-            this.abbreviationField1 = value;
+            this.divisionAbbreviationField = value;
         }
     }
 
-    public string externalNumber
+    /// <remarks/>
+    [System.Xml.Serialization.XmlElementAttribute("externalNumber")]
+    public string ExternalNumber
     {
         get
         {
@@ -111,20 +125,9 @@ public partial class NetworkPointAreaKey
         }
     }
 
-    [System.Xml.Serialization.XmlAttribute(Namespace = "http://intf.mb.ivu.de/")]
-    public string externalNumber1
-    {
-        get
-        {
-            return this.externalNumberField1;
-        }
-        set
-        {
-            this.externalNumberField1 = value;
-        }
-    }
-
-    public string type
+    /// <remarks/>
+    [System.Xml.Serialization.XmlElementAttribute("type")]
+    public string Type
     {
         get
         {
@@ -136,24 +139,14 @@ public partial class NetworkPointAreaKey
         }
     }
 
-    [System.Xml.Serialization.XmlAttribute(Namespace = "http://test.de/")]
-    public string type1
-    {
-        get
-        {
-            return this.typeField1;
-        }
-        set
-        {
-            this.typeField1 = value;
-        }
-    }
-
     #endregion Public Properties
 }
 
+[System.CodeDom.Compiler.GeneratedCodeAttribute("xsd", "4.7.3081.0")]
 [System.SerializableAttribute()]
-[System.Xml.Serialization.XmlRootAttribute("trafficNetwork", Namespace = "http://intf.mb.ivu.de/", IsNullable = false)]
+[System.Diagnostics.DebuggerStepThroughAttribute()]
+[System.ComponentModel.DesignerCategoryAttribute("code")]
+[System.Xml.Serialization.XmlRootAttribute("trafficNetwork", IsNullable = true)]
 public partial class TrafficNetwork
 {
     #region Private Fields
@@ -164,8 +157,10 @@ public partial class TrafficNetwork
 
     #region Public Properties
 
+    /// <remarks/>
+    [System.Xml.Serialization.XmlArray("networkPointAreas")]
     [System.Xml.Serialization.XmlArrayItemAttribute("networkPointArea", IsNullable = false)]
-    public NetworkPointArea[] networkPointAreas
+    public NetworkPointArea[] NetworkPointAreas
     {
         get
         {
@@ -180,8 +175,10 @@ public partial class TrafficNetwork
     #endregion Public Properties
 }
 
+[System.CodeDom.Compiler.GeneratedCodeAttribute("xsd", "4.7.3081.0")]
 [System.SerializableAttribute()]
-[System.Xml.Serialization.XmlTypeAttribute(Namespace = "http://test.de/")]
+[System.Diagnostics.DebuggerStepThroughAttribute()]
+[System.ComponentModel.DesignerCategoryAttribute("code")]
 public partial class Validity
 {
     #region Private Fields
@@ -200,8 +197,9 @@ public partial class Validity
 
     #region Public Properties
 
-    [System.Xml.Serialization.XmlElementAttribute(DataType = "date", Namespace = "http://test.de/")]
-    public System.DateTime fromDate
+    /// <remarks/>
+    [System.Xml.Serialization.XmlElementAttribute("fromDate", DataType = "date")]
+    public System.DateTime FromDate
     {
         get
         {
@@ -213,8 +211,9 @@ public partial class Validity
         }
     }
 
+    /// <remarks/>
     [System.Xml.Serialization.XmlIgnoreAttribute()]
-    public bool fromDateSpecified
+    public bool FromDateSpecified
     {
         get
         {
@@ -226,8 +225,9 @@ public partial class Validity
         }
     }
 
-    [System.Xml.Serialization.XmlElementAttribute(DataType = "date", Namespace = "http://test.de/")]
-    public System.DateTime toDate
+    /// <remarks/>
+    [System.Xml.Serialization.XmlElementAttribute("toDate", DataType = "date")]
+    public System.DateTime ToDate
     {
         get
         {
@@ -239,8 +239,9 @@ public partial class Validity
         }
     }
 
+    /// <remarks/>
     [System.Xml.Serialization.XmlIgnoreAttribute()]
-    public bool toDateSpecified
+    public bool ToDateSpecified
     {
         get
         {
@@ -252,7 +253,9 @@ public partial class Validity
         }
     }
 
-    public string validityName
+    /// <remarks/>
+    [System.Xml.Serialization.XmlElementAttribute("validityName")]
+    public string ValidityName
     {
         get
         {

@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace LazyDataReaderTests.Commons;
+namespace LazyDataReader.Tests.Commons;
 
 public abstract class Base
 {
